@@ -10,7 +10,18 @@
 cd imgnoisemap && python -m pytest tests -q
 ```
 
-初始 15 failed（实现前）。仅使用 Python 标准库。
+初始 15 failed（实现前），实现后全部通过。仅使用 Python 标准库。
+
+## 实现要点
+
+- 分块 MAD：每块逐通道 `sigma = 1.4826 * median(|x - median(x)|)`，
+  保存在 `NoiseMap.sigma_map`，与解析式逐块一致（误差仅浮点舍入）。
+- 块尺度双边精修（半径 2 的 Gaussian × 相对 sigma 差的 range 权重），
+  降低单块样本数带来的方差，同时保边。
+- 双线性上采样到逐像素；`weights(image, y, x)` 返回归一化合成权重
+  （和为 1），`estimate` 每像素恰为 `sum(weights * sigma_map)`。
+- 常量块走快速路径，100 万像素各块尺寸均在 900 ms 内（典型 ~250–500 ms）。
+
 
 ## 字段
 
